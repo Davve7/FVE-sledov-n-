@@ -1,7 +1,7 @@
 # Sledování elektřiny
 Nahraj všech 7 souborů (index.html, manifest.webmanifest, sw.js, apple-touch-icon.png, icon-192.png, icon-512.png, README.md; soubor shelly-pro3em.js nahrávat nemusíš, je to kopie skriptu pro Shelly) do kořene repozitáře na GitHubu. Starý `icon-512.PNG` a soubory `.txt` smaž.
 Na iPhonu otevři stránku v Safari -> Sdílet -> Přidat na plochu.
-Po aktualizaci aplikaci na iPhonu zavři (přejetím nahoru) a otevři znovu; případně ji jednou otevři v Safari, ať se nahraje nová verze (cache fve-v31).
+Po aktualizaci aplikaci na iPhonu zavři (přejetím nahoru) a otevři znovu; případně ji jednou otevři v Safari, ať se nahraje nová verze (cache fve-v32).
 Roční shrnutí: tlačítko „Otevřít report · PDF“ otevře náhled. „Uložit / sdílet PDF“ na iPhonu otevře sdílení (Uložit do Souborů), na počítači stáhne PDF; „Sdílet text“ / „Zkopírovat text“ pošle shrnutí jako text; „Tisk“ je jen mimo iPhone.
 
 Automatický odečet ze Shelly Pro 3EM (jednou denně v 0:00):
@@ -29,3 +29,6 @@ Grafy (výroba FVE, spotřeba elektroměru, nabíjení auta, odběr ze Shelly): 
 
 Přetok do sítě se v aplikaci nezobrazuje (karta Odběr ze sítě, Úvod, report ani exporty ho nemají). Skript ve Shelly ho dál posílá do Firebase, aplikace ho ale nepoužívá, takže skript ani pravidla měnit nemusíš.
 
+
+
+Vzhled: aktualizovaná prémiová tmavá grafitová grafika s elektricky modrými akcenty, větší čitelností přehledových karet a upravenou spodní navigací. Funkční logika a uložená data zůstávají beze změny.
