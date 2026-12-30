@@ -495,6 +495,21 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
 .energy-total strong{font-size:17px;color:var(--fg)}
 .energy-mix-foot{border-top:1px solid #24364e;padding-top:10px}
 @media(max-width:390px){.energy-mix-layout{grid-template-columns:118px minmax(0,1fr);gap:12px}.energy-donut{width:118px}.energy-donut:after{inset:10px}.energy-legend-row strong{font-size:13px}}
+
+/* Další analytické prstencové grafy */
+.donut-card{overflow:hidden}
+.donut-layout{display:grid;grid-template-columns:minmax(124px,168px) minmax(0,1fr);align-items:center;gap:18px;margin:16px 0 8px}
+.donut-ring{width:min(100%,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;margin:auto;background:conic-gradient(var(--sun) 0 50%,var(--grid) 50% 100%);box-shadow:0 0 25px rgba(39,160,242,.1)}
+.donut-ring:after{content:"";position:absolute;inset:15px;border-radius:50%;background:#111c2c;border:1px solid #263b55}
+.donut-center{position:relative;z-index:1;display:grid;gap:2px;text-align:center;max-width:80%;overflow-wrap:anywhere}
+.donut-center strong{font:800 clamp(20px,5vw,29px)/1 var(--f-display);color:var(--sun-ink);letter-spacing:-.04em}
+.donut-center span{font-size:10px;color:#a6b8ce;font-weight:700}
+.donut-legend{display:grid;gap:11px;min-width:0}
+.donut-legend-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;color:#aebed1;font-size:12px}
+.donut-legend-row i{width:9px;height:9px;border-radius:50%}
+.donut-legend-row strong{color:var(--fg);font-size:13px;text-align:right}
+.donut-foot{margin:10px 0 0;padding-top:9px;border-top:1px solid #24364e;color:var(--muted);font-size:11px;line-height:1.45}
+@media(max-width:390px){.donut-layout{grid-template-columns:118px minmax(0,1fr);gap:12px}.donut-ring{width:118px}.donut-ring:after{inset:11px}.donut-legend-row{font-size:11px}.donut-legend-row strong{font-size:12px}}
 </style>
 </head>
 <body>
@@ -630,6 +645,13 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
       <p class="hint" id="shellyFresh"></p>
       <label style="display:block;margin:4px 0 12px"><input id="shellyNoCar" type="checkbox"> Odečíst nabíjení auta (z karty Auto)</label>
       <div id="shellySum"></div>
+      <section class="donut-card" id="shellyDonutCard" aria-labelledby="shellyDonutTitle" hidden>
+        <h3 id="shellyDonutTitle">Podíl nabíjení auta na odběru</h3>
+        <p class="hint" id="shellyDonutSub">Rozdělení odběru ze sítě podle dat Shelly.</p>
+        <div class="donut-layout"><div class="donut-ring" id="shellyDonut" role="img" aria-label="Podíl nabíjení auta a ostatní spotřeby"><div class="donut-center"><strong id="shellyDonutPct">—</strong><span>nabíjení auta</span></div></div>
+        <div class="donut-legend"><div class="donut-legend-row"><i style="background:var(--sun)"></i><span>Nabíjení auta</span><strong id="shellyDonutCar">0 kWh</strong></div><div class="donut-legend-row"><i style="background:var(--grid)"></i><span>Ostatní odběr</span><strong id="shellyDonutOther">0 kWh</strong></div><div class="donut-legend-row"><i style="background:var(--muted)"></i><span>Celkem</span><strong id="shellyDonutTotal">0 kWh</strong></div></div></div>
+        <p class="donut-foot" id="shellyDonutFoot"></p>
+      </section>
       <p class="hint" id="shellyEmpty" hidden>Denní hodnoty se objeví po druhém odečtu (každý den ve 0:00).</p>
       <div id="shellyBody">
         <div class="seg seg3" id="shellySeg" role="group" aria-label="Zobrazení odběru"><button type="button" data-v="day">Den</button><button type="button" data-v="month">Měsíc</button><button type="button" data-v="year">Rok</button></div>
@@ -644,6 +666,13 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     </section>
     <section class="card" aria-labelledby="meterChartTitle"><div class="chead"><h2 id="meterChartTitle">Spotřeba elektroměru</h2><span id="meterChartYear" class="hint"></span></div>
       <div class="legend" id="meterLegend"><span><i style="background:var(--sun)"></i>VT</span><span><i style="background:var(--grid)"></i>NT</span></div><div id="meterChart"></div><p class="hint" id="meterChartNote"></p></section>
+    <section class="card donut-card" id="meterDonutCard" aria-labelledby="meterDonutTitle" hidden>
+      <h2 id="meterDonutTitle">Poměr vysokého a nízkého tarifu</h2>
+      <p class="hint" id="meterDonutSub">Rozdělení spotřeby elektroměru za vybraný rok.</p>
+      <div class="donut-layout"><div class="donut-ring" id="meterDonut" role="img" aria-label="Poměr spotřeby VT a NT"><div class="donut-center"><strong id="meterDonutPct">—</strong><span>VT z celku</span></div></div>
+      <div class="donut-legend"><div class="donut-legend-row"><i style="background:var(--sun)"></i><span>Vysoký tarif (VT)</span><strong id="meterDonutVT">0 kWh</strong></div><div class="donut-legend-row"><i style="background:var(--grid)"></i><span>Nízký tarif (NT)</span><strong id="meterDonutNT">0 kWh</strong></div><div class="donut-legend-row"><i style="background:var(--muted)"></i><span>Celkem</span><strong id="meterDonutTotal">0 kWh</strong></div></div></div>
+      <p class="donut-foot" id="meterDonutFoot"></p>
+    </section>
     <section class="monthly-overviews" aria-label="Elektroměr">
     <section class="card monthly-card" aria-labelledby="meterOverviewTitle">
       <div class="chead"><h2 id="meterOverviewTitle">Přehled po měsících</h2><label for="meterOverviewYear">Rok <select id="meterOverviewYear" aria-label="Rok elektroměru"></select></label></div>
@@ -658,6 +687,13 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
   <div id="viewFve" class="pane" role="tabpanel" hidden>
     <section class="card" aria-labelledby="fveChartTitle"><div class="chead"><h2 id="fveChartTitle">Výroba po měsících</h2></div>
       <div class="legend"><span><i style="background:var(--sun)"></i><b id="fveChartCur">—</b></span><span><i style="background:var(--muted);opacity:.55"></i><b id="fveChartPrev">—</b></span></div><div id="fveChart"></div><p class="hint">Výroba FVE v kWh. Chybějící měsíce nejsou zaznamenané.</p></section>
+    <section class="card donut-card" id="fveQuarterDonutCard" aria-labelledby="fveQuarterDonutTitle">
+      <h2 id="fveQuarterDonutTitle">Rozložení výroby FVE během roku</h2>
+      <p class="hint" id="fveQuarterDonutSub">Podíl jednotlivých čtvrtletí na roční výrobě.</p>
+      <div class="donut-layout"><div class="donut-ring" id="fveQuarterDonut" role="img" aria-label="Rozdělení výroby FVE podle čtvrtletí"><div class="donut-center"><strong id="fveQuarterTotal">0</strong><span>kWh celkem</span></div></div>
+      <div class="donut-legend" id="fveQuarterLegend"></div></div>
+      <p class="donut-foot" id="fveQuarterFoot">Graf se aktualizuje podle zvoleného roku.</p>
+    </section>
     <section class="monthly-overviews" aria-label="FVE">
     <section class="card monthly-card" aria-labelledby="fveOverviewTitle">
       <div class="chead"><h2 id="fveOverviewTitle">Přehled FVE</h2><label for="fveOverviewYear">Rok <select id="fveOverviewYear" aria-label="Rok FVE"></select></label></div>
@@ -2521,6 +2557,11 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     var gl=[['Včera',shellyRange(days,function(k){return k===yKey})],['Posl. 7 dní',shellyRange(days,function(k){return k>=w0&&k<today})],['Tento měsíc',shellyRange(days,function(k){return k.slice(0,7)===mKey})],['Minulý měsíc',shellyRange(days,function(k){return k.slice(0,7)===pKey})]];
     var hasCar=gl.some(function(r){return r[1]&&r[1].car>0});
     $('shellySum').innerHTML=shTable(['Období','Odběr'+sfx].concat(hasCar?[noCar?'Odečteno auto':'Z toho auto']:[]).concat(hasP?['Náklady']:[]),gl.map(function(r){var v=r[1];return [r[0],v?f1(v.imp):'–'].concat(hasCar?[v&&v.car>0?f1(v.car):'–']:[]).concat(hasP?[v?kc(v.imp*pr):'–']:[])}));
+    var mix=shellyRange(shellyR().days,shellyPred(store.get('fvePeriod2')||'month'));
+    var carK=mix?Math.min(mix.imp,mix.car):0,otherK=mix?Math.max(0,mix.imp-carK):0,totalK=carK+otherK;
+    $('shellyDonutCard').hidden=!(mix&&carK>0&&totalK>0);
+    if(mix&&carK>0&&totalK>0){var cp=carK/totalK*100;$('shellyDonut').style.background='conic-gradient(var(--sun) 0% '+cp.toFixed(2)+'%,var(--grid) '+cp.toFixed(2)+'% 100%)';$('shellyDonutPct').textContent=Math.round(cp)+' %';$('shellyDonutCar').textContent=f1(carK)+' kWh';$('shellyDonutOther').textContent=f1(otherK)+' kWh';$('shellyDonutTotal').textContent=f1(totalK)+' kWh';$('shellyDonutSub').textContent='Podíl nabíjení auta na odběru ze sítě za '+(store.get('fvePeriod2')==='cur'?'tento rok':store.get('fvePeriod2')==='prev'?'minulý rok':store.get('fvePeriod2')==='all'?'celou historii':'tento měsíc')+'.';$('shellyDonutFoot').textContent='Výpočet používá surový odběr Shelly a nabíjení zadané v kartě Auto. Pokud se auto nabíjí z FVE, může být podíl orientační.';$('shellyDonut').setAttribute('aria-label','Nabíjení auta '+Math.round(cp)+' %, ostatní odběr '+Math.round(100-cp)+' %.');}
+
     var empty=!keys.length;
     $('shellyBody').hidden=empty;$('shellyEmpty').hidden=!empty;
     var notes=['Odběr je v kWh. Denní hodnoty vznikají z rozdílu odečtů v 0:00 (energie odebraná ze sítě).'];
@@ -2713,6 +2754,10 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     $('meterOvHint').textContent=split||!single?'Měsíční spotřeba elektroměru rozdělená na vysoký (VT) a nízký tarif (NT)'+(single?'; odečty zadané celkem jsou ve vlastním sloupci':'')+'. Na konci je součet za vybraný rok.':'Měsíční spotřeba elektroměru podle celkových odečtů. Na konci je součet za vybraný rok.';
     var cards=(split||!single?'<div>Spotřeba VT<strong>'+f1(totalVT)+' kWh</strong></div><div>Spotřeba NT<strong>'+f1(totalNT)+' kWh</strong></div>':'')+(single&&split?'<div>Celkem, bez VT/NT<strong>'+f1(totalTT)+' kWh</strong></div>':'')+'<div>'+(single&&!split?'Spotřeba za rok':'Celková spotřeba')+'<strong>'+f1(totalVT+totalNT+totalTT)+' kWh</strong></div>';
     $('meterYearTotal').innerHTML='<h3>Celkem za rok '+year+'</h3><div class="year-total-grid">'+cards+'<div>Měsíce s odečtem<strong>'+count+' / 12</strong></div></div>';
+    var vtSum=totalVT,ntSum=totalNT,tariffTotal=vtSum+ntSum,hasSplit=split&&tariffTotal>0;
+    $('meterDonutCard').hidden=!hasSplit;
+    if(hasSplit){var vp=vtSum/tariffTotal*100;$('meterDonut').style.background='conic-gradient(var(--sun) 0% '+vp.toFixed(2)+'%,var(--grid) '+vp.toFixed(2)+'% 100%)';$('meterDonutPct').textContent=Math.round(vp)+' %';$('meterDonutVT').textContent=f1(vtSum)+' kWh';$('meterDonutNT').textContent=f1(ntSum)+' kWh';$('meterDonutTotal').textContent=f1(tariffTotal)+' kWh';$('meterDonutSub').textContent='Rozdělení skutečně rozpočítané spotřeby VT/NT za rok '+year+'.';$('meterDonutFoot').textContent=single?'Odečty zadané pouze celkem nejsou do poměru VT/NT zahrnuty.':'Podíl je vypočten ze spotřeby mezi navazujícími odečty.';$('meterDonut').setAttribute('aria-label','Vysoký tarif '+Math.round(vp)+' %, nízký tarif '+Math.round(100-vp)+' %.');}
+
   }
   var fveOverviewMode='month';
   function setFveOverviewMode(mode) {
@@ -2742,6 +2787,11 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     $('fveMonthlyChart').innerHTML=html;
     var totalE=energy.reduce(function(a,b){return a+b},0),totalG=grid.reduce(function(a,b){return a+b},0),count=seen.filter(Boolean).length;
     $('fveYearTotal').innerHTML='<h3>Celkem za rok '+year+'</h3><div class="year-total-grid"><div>Výroba FVE<strong>'+f1(totalE)+' kWh</strong></div><div>Dokup ze sítě<strong>'+f1(totalG)+' kWh</strong></div><div>'+periodLabel+'<strong>'+count+' / '+labels.length+'</strong></div></div>';
+    var qTotals=[0,0,0,0];records.forEach(function(r){if(Number(r.date.slice(0,4))!==year)return;var m=Number(r.date.slice(5,7));if(m>=1&&m<=12){var q=weeklyDelta(r);qTotals[Math.floor((m-1)/3)]+=Math.max(0,q.energy)}});
+    var qSum=qTotals.reduce(function(a,b){return a+b},0),qColors=['var(--sun)','#38a6d9','#657fba','#8b9bb2'],qNames=['1. čtvrtletí','2. čtvrtletí','3. čtvrtletí','4. čtvrtletí'],qStops=[],qPos=0,qHtml='';
+    qTotals.forEach(function(v,i){var start=qPos;qPos+=qSum>0?v/qSum*100:0;qStops.push(qColors[i]+' '+start.toFixed(2)+'% '+qPos.toFixed(2)+'%');qHtml+='<div class="donut-legend-row"><i style="background:'+qColors[i]+'"></i><span>'+qNames[i]+'</span><strong>'+f1(v)+' kWh</strong></div>'});
+    $('fveQuarterDonut').style.background=qSum>0?'conic-gradient('+qStops.join(',')+')':'conic-gradient(#35465a 0 100%)';$('fveQuarterTotal').textContent=f1(qSum);$('fveQuarterLegend').innerHTML=qHtml;$('fveQuarterDonutSub').textContent='Podíl čtvrtletí na výrobě FVE za rok '+year+'.';$('fveQuarterFoot').textContent=qSum>0?'Nejvyšší výroba: '+qNames[qTotals.indexOf(Math.max.apply(null,qTotals))]+'.':'Graf se začne plnit po zadání týdenních odečtů.';$('fveQuarterDonut').setAttribute('aria-label',qNames.map(function(n,i){return n+' '+f1(qTotals[i])+' kWh'}).join(', '));
+
   }
   $('meterOverviewYear').addEventListener('change',renderMeterMonthlyOverview);
   $('fveOverviewYear').addEventListener('change',renderFveMonthlyOverview);
