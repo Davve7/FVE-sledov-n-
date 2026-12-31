@@ -1017,7 +1017,16 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
         carKwh += Math.max(0, Number(r.kwh) || 0);
       });
     }
-    var householdKwh = Math.max(0, meterKwh - tG - carKwh);
+    // Prefer the manually entered meter delta when available. If no meter
+    // delta exists for the selected period, use the raw import measured by
+    // Shelly Pro 3EM on the main incoming cable. Shelly values are cumulative
+    // readings converted into daily kWh by shellyDays(); do not use the
+    // optional 'subtract car' view here, because carKwh is subtracted below.
+    var shellyKwh = 0, shellyPeriod = shellySumOf(shellyR().days, shellyPred(per));
+    if (shellyPeriod) shellyKwh = Math.max(0, shellyPeriod.imp);
+    var meterSource = meterKwh > 0 ? 'elektroměru' : (shellyKwh > 0 ? 'Shelly Pro 3EM' : '');
+    var totalImportKwh = meterKwh > 0 ? meterKwh : shellyKwh;
+    var householdKwh = Math.max(0, totalImportKwh - tG - carKwh);
     var totalKwh = householdKwh + con + carKwh;
     var totalCard = $('totalEnergyDonutCard');
     totalCard.hidden = !(meterKwh > 0 || con > 0 || carKwh > 0);
@@ -1032,8 +1041,8 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
       $('totalEnergyCar').textContent = f1(carKwh) + ' kWh';
       $('totalEnergyDonutSub').textContent = 'Rozdělení za ' + (per === 'month' ? 'tento měsíc' : per === 'cur' ? 'tento rok' : per === 'prev' ? 'minulý rok' : 'celou historii') + '.';
       $('totalEnergyDonut').setAttribute('aria-label', 'Domácnost ' + f1(householdKwh) + ' kWh, ohřev TUV ' + f1(con) + ' kWh, nabíjení auta ' + f1(carKwh) + ' kWh.');
-      $('totalEnergyDonutFoot').textContent = meterKwh > 0 ? 'Domácnost = spotřeba elektroměru − dokup pro TUV − nabíjení auta. TUV zahrnuje energii z FVE i ze sítě. Výpočet předpokládá, že nabíjení auta je zahrnuto v odběru elektroměru.' : 'Pro přesné rozdělení domácnosti je potřeba mít za období uložený odečet elektroměru.';
-      if (meterKwh + 0.01 < tG + carKwh) $('totalEnergyDonutFoot').textContent += ' Pozor: součet TUV ze sítě a nabíjení auta převyšuje evidovanou spotřebu elektroměru; zkontroluj shodu období nebo zdroj nabíjení.';
+      $('totalEnergyDonutFoot').textContent = totalImportKwh > 0 ? 'Domácnost = odběr ' + meterSource + ' − dokup pro TUV − nabíjení auta. TUV zahrnuje energii z FVE i ze sítě. ' + (meterKwh > 0 ? 'Použit je ruční odečet elektroměru.' : 'Protože pro období chybí ruční odečet, použit je denní součet Shelly Pro 3EM.') : 'Pro přesné rozdělení domácnosti je potřeba mít za období data ze Shelly Pro 3EM nebo uložený odečet elektroměru.';
+      if (totalImportKwh + 0.01 < tG + carKwh) $('totalEnergyDonutFoot').textContent += ' Pozor: součet TUV ze sítě a nabíjení auta převyšuje evidovaný odběr; zkontroluj shodu období nebo zdroj nabíjení.';
     }
   }
 
