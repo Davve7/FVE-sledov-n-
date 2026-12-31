@@ -613,6 +613,22 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     <p class="energy-mix-foot" id="energyMixFoot">Graf se aktualizuje podle zvoleného období.</p>
   </section>
 
+  <section class="card donut-card" id="totalEnergyDonutCard" aria-labelledby="totalEnergyDonutTitle" hidden>
+    <h2 id="totalEnergyDonutTitle">Celková spotřeba energie</h2>
+    <p class="hint" id="totalEnergyDonutSub">Rozdělení energie na domácnost, ohřev TUV a nabíjení auta.</p>
+    <div class="donut-layout">
+      <div class="donut-ring" id="totalEnergyDonut" role="img" aria-label="Rozdělení celkové spotřeby energie">
+        <div class="donut-center"><strong id="totalEnergyDonutTotal">—</strong><span>kWh celkem</span></div>
+      </div>
+      <div class="donut-legend">
+        <div class="donut-legend-row"><i style="background:#38a5ff"></i><span>Spotřeba domácnosti</span><strong id="totalEnergyHouse">0 kWh</strong></div>
+        <div class="donut-legend-row"><i style="background:var(--sun)"></i><span>Ohřev TUV</span><strong id="totalEnergyTuv">0 kWh</strong></div>
+        <div class="donut-legend-row"><i style="background:#a78bfa"></i><span>Nabíjení auta</span><strong id="totalEnergyCar">0 kWh</strong></div>
+      </div>
+    </div>
+    <p class="donut-foot" id="totalEnergyDonutFoot"></p>
+  </section>
+
   <section class="stats" aria-label="Přehled aktuálního roku" id="yearDashboard">
     <div class="stat"><span class="k">Výroba v aktuálním roce</span><span class="v c-sun" id="sYearEnergy">0,0 kWh</span><span class="m" id="sYearMonths">Záznamy: 0 měsíců</span></div>
     <div class="stat"><span class="k">Odhad úspory v aktuálním roce</span><span class="v c-save" id="sYearSavings">0,0 Kč</span><span class="m">Výroba × uložená cena</span></div>
@@ -983,6 +999,42 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     $('energySolarVal').textContent = f1(tE) + ' kWh'; $('energyGridVal').textContent = f1(tG) + ' kWh'; $('energyTotalVal').textContent = f1(con) + ' kWh';
     $('energyMixPeriod').textContent = per === 'month' ? 'Tento měsíc' : per === 'cur' ? 'Tento rok' : per === 'prev' ? 'Loni' : 'Celá historie';
     $('energyMixFoot').textContent = con > 0 ? 'FVE pokrývá ' + Math.round(solarPct) + ' % spotřeby TUV. Ze sítě se dokoupilo ' + f1(tG) + ' kWh.' : 'Graf se začne plnit po zadání prvních odečtů.';
+
+    // Celková spotřeba: elektroměr zahrnuje domácnost + TUV ze sítě + nabíjení auta.
+    // K tomu se přičte solární energie využitá na TUV, aby byl zahrnut celý energetický tok.
+    var meterKwh = 0, carKwh = 0;
+    if (typeof meterReadings !== 'undefined' && Array.isArray(meterReadings)) {
+      sortedByDate(meterReadings).forEach(function (r) {
+        var y = Number(r.date.slice(0,4)), m = Number(r.date.slice(5,7));
+        if ((yr && y !== yr) || (fm && m !== fm)) return;
+        var md = meterDelta(r); meterKwh += Math.max(0, md.vt) + Math.max(0, md.nt);
+      });
+    }
+    if (typeof chargeReadings !== 'undefined' && Array.isArray(chargeReadings)) {
+      sortedByDate(chargeReadings).forEach(function (r) {
+        var y = Number(r.date.slice(0,4)), m = Number(r.date.slice(5,7));
+        if ((yr && y !== yr) || (fm && m !== fm)) return;
+        carKwh += Math.max(0, Number(r.kwh) || 0);
+      });
+    }
+    var householdKwh = Math.max(0, meterKwh - tG - carKwh);
+    var totalKwh = householdKwh + con + carKwh;
+    var totalCard = $('totalEnergyDonutCard');
+    totalCard.hidden = !(meterKwh > 0 || con > 0 || carKwh > 0);
+    if (!totalCard.hidden) {
+      var parts = [householdKwh, con, carKwh], colors = ['#38a5ff', 'var(--sun)', '#a78bfa'];
+      var sum = parts.reduce(function (a,b) { return a + b; }, 0), pos = 0, stops = [];
+      parts.forEach(function (v, i) { var start = pos; pos += sum > 0 ? v / sum * 100 : 0; stops.push(colors[i] + ' ' + start.toFixed(2) + '% ' + pos.toFixed(2) + '%'); });
+      $('totalEnergyDonut').style.background = sum > 0 ? 'conic-gradient(' + stops.join(',') + ')' : 'conic-gradient(#35465a 0 100%)';
+      $('totalEnergyDonutTotal').textContent = f1(totalKwh);
+      $('totalEnergyHouse').textContent = f1(householdKwh) + ' kWh';
+      $('totalEnergyTuv').textContent = f1(con) + ' kWh';
+      $('totalEnergyCar').textContent = f1(carKwh) + ' kWh';
+      $('totalEnergyDonutSub').textContent = 'Rozdělení za ' + (per === 'month' ? 'tento měsíc' : per === 'cur' ? 'tento rok' : per === 'prev' ? 'minulý rok' : 'celou historii') + '.';
+      $('totalEnergyDonut').setAttribute('aria-label', 'Domácnost ' + f1(householdKwh) + ' kWh, ohřev TUV ' + f1(con) + ' kWh, nabíjení auta ' + f1(carKwh) + ' kWh.');
+      $('totalEnergyDonutFoot').textContent = meterKwh > 0 ? 'Domácnost = spotřeba elektroměru − dokup pro TUV − nabíjení auta. TUV zahrnuje energii z FVE i ze sítě. Výpočet předpokládá, že nabíjení auta je zahrnuto v odběru elektroměru.' : 'Pro přesné rozdělení domácnosti je potřeba mít za období uložený odečet elektroměru.';
+      if (meterKwh + 0.01 < tG + carKwh) $('totalEnergyDonutFoot').textContent += ' Pozor: součet TUV ze sítě a nabíjení auta převyšuje evidovanou spotřebu elektroměru; zkontroluj shodu období nebo zdroj nabíjení.';
+    }
   }
 
   function yearsOf(v) {
