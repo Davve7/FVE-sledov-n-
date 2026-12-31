@@ -622,7 +622,7 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
       </div>
       <div class="donut-legend">
         <div class="donut-legend-row"><i style="background:#38a5ff"></i><span>Spotřeba domácnosti</span><strong id="totalEnergyHouse">0 kWh</strong></div>
-        <div class="donut-legend-row"><i style="background:var(--sun)"></i><span>Ohřev TUV</span><strong id="totalEnergyTuv">0 kWh</strong></div>
+        <div class="donut-legend-row"><i style="background:#f59e0b"></i><span>Ohřev TUV</span><strong id="totalEnergyTuv">0 kWh</strong></div>
         <div class="donut-legend-row"><i style="background:#a78bfa"></i><span>Nabíjení auta</span><strong id="totalEnergyCar">0 kWh</strong></div>
       </div>
     </div>
@@ -1037,7 +1037,7 @@ input:focus,select:focus,textarea:focus { border-color:#399fe9; outline:2px soli
     var totalCard = $('totalEnergyDonutCard');
     totalCard.hidden = !(meterKwh > 0 || con > 0 || carKwh > 0);
     if (!totalCard.hidden) {
-      var parts = [householdKwh, con, carKwh], colors = ['#38a5ff', 'var(--sun)', '#a78bfa'];
+      var parts = [householdKwh, con, carKwh], colors = ['#38a5ff', '#f59e0b', '#a78bfa'];
       var sum = parts.reduce(function (a,b) { return a + b; }, 0), pos = 0, stops = [];
       parts.forEach(function (v, i) { var start = pos; pos += sum > 0 ? v / sum * 100 : 0; stops.push(colors[i] + ' ' + start.toFixed(2) + '% ' + pos.toFixed(2) + '%'); });
       $('totalEnergyDonut').style.background = sum > 0 ? 'conic-gradient(' + stops.join(',') + ')' : 'conic-gradient(#35465a 0 100%)';
