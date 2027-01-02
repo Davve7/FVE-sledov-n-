@@ -1,7 +1,7 @@
 # Sledování elektřiny
-Nahraj všechny soubory (index.html, manifest.webmanifest, sw.js, apple-touch-icon.png, icon-192.png, icon-512.png, README.md; soubor shelly-pro3em.js nahrávat nemusíš, je to kopie skriptu pro Shelly) do kořene repozitáře na GitHubu. Starý `icon-512.PNG` a soubory `.txt` smaž.
+Nahraj všech 7 souborů (index.html, manifest.webmanifest, sw.js, apple-touch-icon.png, icon-192.png, icon-512.png, README.md; soubor shelly-pro3em.js nahrávat nemusíš, je to kopie skriptu pro Shelly) do kořene repozitáře na GitHubu. Starý `icon-512.PNG` a soubory `.txt` smaž.
 Na iPhonu otevři stránku v Safari -> Sdílet -> Přidat na plochu.
-Po aktualizaci aplikaci na iPhonu zavři (přejetím nahoru) a otevři znovu; případně ji jednou otevři v Safari, ať se nahraje nová verze (cache fve-v39).
+Po aktualizaci aplikaci na iPhonu zavři (přejetím nahoru) a otevři znovu; případně ji jednou otevři v Safari, ať se nahraje nová verze (cache fve-v33).
 Roční shrnutí: tlačítko „Otevřít report · PDF“ otevře náhled. „Uložit / sdílet PDF“ na iPhonu otevře sdílení (Uložit do Souborů), na počítači stáhne PDF; „Sdílet text“ / „Zkopírovat text“ pošle shrnutí jako text; „Tisk“ je jen mimo iPhone.
 
 Automatický odečet ze Shelly Pro 3EM (jednou denně v 0:00):
@@ -23,21 +23,13 @@ Odběr ze sítě bez auta: na kartě Odběr ze sítě (záložka Elektřina) je 
 
 Denní přehled odběru (záložka Elektřina, Den): dny s odběrem vyšším, než je průměr za den ve vybraném měsíci, jsou v grafu i v seznamu dnů červené (jen dny s pokrytím aspoň 12 h; průměr je ten, který se vypisuje pod grafem). V tabulce období je sloupec „Z toho auto“ (kolik z odběru připadá na nabíjení auta zadané v kartě Auto za stejný den, nejvýše tolik, kolik Shelly ten den naměřil) a pod grafem řádek „Z toho nabíjení auta“ s podílem v %. Při zaškrtnuté volbě „Odečíst nabíjení auta“ se sloupec jmenuje „Odečteno auto“ a červené dny se určují podle odběru bez auta.
 
+Vzhled (redesign): tmavý „premium“ vzhled s modrým akcentem platí vždy, i když má telefon světlý režim. Na úvodní stránce je pod souhrnnými kartami karta „Energetický mix“ (koláčový graf: podíl výroby FVE a dokoupené elektřiny ze sítě ve zvoleném období, stejná čísla jako v kartách nad ní).
+
+Verze aplikace: je vidět v kartě „Stav dat“ na úvodní stránce a nahoře v záložce Záloha (aktuálně v33, odpovídá názvu cache v sw.js). Když aplikace běží s jinou verzí cache, než je verze stránky, ve Stavu dat se objeví upozornění, ať aplikaci zavřeš a znovu otevřeš.
+
 Úvodní stránka: pořadí karet je Odběr ze sítě (Shelly) → Nabíjení auta → Vyrobeno → Dokoupeno → Celková spotřeba ohřev TUV (výroba FVE + dokup ze sítě z týdenních odečtů FVE, s podílem FVE). Karta Odběr ze sítě se zobrazí jen tehdy, když jsou k dispozici data ze Shelly.
 
 Grafy (výroba FVE, spotřeba elektroměru, nabíjení auta, odběr ze Shelly): klepnutím na sloupec se pod grafem zobrazí hodnota daného měsíce (u Shelly dne nebo roku) a sloupec se zvýrazní. V denním grafu Shelly lze po sloupcích táhnout prstem.
 
 Přetok do sítě se v aplikaci nezobrazuje (karta Odběr ze sítě, Úvod, report ani exporty ho nemají). Skript ve Shelly ho dál posílá do Firebase, aplikace ho ale nepoužívá, takže skript ani pravidla měnit nemusíš.
 
-
-
-## Verze 6 – rozpad celkové spotřeby
-Přidán dynamický prstencový graf rozdělující energii na spotřebu domácnosti, ohřev TUV (FVE + síť) a nabíjení auta. Výpočet domácnosti vychází ze spotřeby elektroměru po odečtení dokupu pro TUV a energie na nabíjení auta.
-
-
-## Verze 8 – oprava navigace
-Opravena inicializace grafu celkové spotřeby: při prvním vykreslení se nepoužívají data Shelly před inicializací modulu. Tím se zabrání chybě JavaScriptu, která blokovala připojení obsluhy hlavních záložek. Po inicializaci Shelly se graf znovu přepočítá z dostupných dat.
-
-
-## Verze 9 – sjednocení barev grafu celkové spotřeby
-Barvy domácnosti (modrá), ohřevu TUV (oranžová) a nabíjení auta (fialová) jsou nyní pevně definované nezávisle na barevném motivu aplikace. Legenda i výseče používají shodné barvy.
